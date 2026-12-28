@@ -30,6 +30,14 @@ export function Mic({ className = '' }: { className?: string }) {
   return <img src="/art/mic-garland.webp" alt="" className={className} />
 }
 
+export function SchoolCrest({ className = '' }: { className?: string }) {
+  return (
+    <div className={`crest-wrap ${className}`}>
+      <img src="/art/school-logo.png" alt="ตราสัญลักษณ์โรงเรียนแกน้อยศึกษา" draggable={false} />
+    </div>
+  )
+}
+
 export const cheerArt = (kind: Cheer) => (kind === 'malai' ? '/art/malai.webp' : `/art/cheer-${kind}.webp`)
 export function CheerIcon({ kind, className = 'i' }: { kind: Cheer; className?: string }) {
   return <img src={cheerArt(kind)} alt="" draggable={false} className={`${className} object-contain`} />

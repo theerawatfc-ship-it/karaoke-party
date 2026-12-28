@@ -8,7 +8,7 @@ import { problem } from '@/lib/problems'
 import { looksRight, type Scan } from '@/lib/scan'
 import { fillScreen, freeScreen, keepScreen, keptScreen } from '@/lib/screen'
 import type { Room } from '@/lib/useRoom'
-import { Mic, useField, useYear } from '@/components/ui/bits'
+import { SchoolCrest, useField, useYear } from '@/components/ui/bits'
 import { InstallCard } from '@/components/ui/install'
 import { MyRooms } from '@/components/phone/MyRooms'
 import { ScanSheet } from '@/components/phone/ScanSheet'
@@ -98,9 +98,9 @@ export function Home() {
       <main className="stagepage wide">
         <div className="tv curtain">
           <div className="scene lobby">
-            <Mic className="art" />
+            <SchoolCrest className="crest-art" />
             <div className="txt">
-              <h1>{copy.home.title[0]}<br />{copy.home.title[1]} {year}</h1><p>{copy.about}</p>
+              <h1>{copy.home.title[0]} {year}<br /><span className="school-sub">{copy.home.title[1]}</span></h1><p>{copy.about}</p>
               {kept !== null && <button className="start big1 back" onClick={() => { fillScreen(); router.push('/tv') }} disabled={Boolean(busy)}>{copy.home.backTv(kept)}</button>}
               <button className={kept === null ? 'start big1' : 'start ghost'} onClick={create} disabled={Boolean(busy) || !ready}>{busy === 'create' ? copy.home.creating : copy.home.create}</button>
               <button className="start ghost" onClick={() => router.push('/wheel')} disabled={Boolean(busy) || !ready}><Dices aria-hidden />{copy.wheel.open}</button>
@@ -114,7 +114,7 @@ export function Home() {
       </main>
       <main className="phone narrow">
         <div className="page">
-          <div className="joinp"><Mic /><h1>{copy.home.title[0]}<br />{copy.home.title[1]} {year}</h1><p>{copy.home.phoneLine}</p></div>
+          <div className="joinp"><SchoolCrest className="crest-mob" /><h1>{copy.home.title[0]} {year}<br /><span className="school-sub-mob">{copy.home.title[1]}</span></h1><p>{copy.home.phoneLine}</p></div>
           <MyRooms />
           <CodeForm />
           <p className="sub mt-3.5">{copy.home.help}</p>

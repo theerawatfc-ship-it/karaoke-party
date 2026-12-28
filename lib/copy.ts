@@ -1,11 +1,11 @@
 /** Every fixed string the app shows. Taken from the approved demo; refusals and errors live in problems.ts. */
 export const copy = {
-  app: 'คาราโอเกะปีใหม่',
-  short: 'คาราโอเกะ',
+  app: 'ปีใหม่ 2570 โรงเรียนแกน้อยศึกษา',
+  short: 'ปีใหม่ แกน้อยศึกษา',
   about: 'เปิดห้องร้องเพลงกับเพื่อน ไม่ต้องสมัครสมาชิก',
 
   home: {
-    title: ['คาราโอเกะ', 'ปีใหม่'],
+    title: ['ปีใหม่', 'โรงเรียนแกน้อยศึกษา'],
     create: 'สร้างห้อง',
     creating: 'กำลังสร้างห้อง',
     orCode: 'สร้างห้องจากมือถือไว้แล้ว ใส่รหัสห้องที่นี่',

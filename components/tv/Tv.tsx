@@ -8,7 +8,7 @@ import { A_YEAR_AWAY, countingTo, GREETING, LAST_MINUTE, untilText } from '@/lib
 import { BUFFERING, PAUSED, Player, PLAYING } from '@/lib/player'
 import { fillScreen, freeScreen, keepScreen, keptScreen, useFilled, useTall, type Kept } from '@/lib/screen'
 import { clipTime, singers, sings, useRoom } from '@/lib/useRoom'
-import { CheerIcon, Mic, Qr, useAwake, useYear } from '@/components/ui/bits'
+import { CheerIcon, Qr, SchoolCrest, useAwake, useYear } from '@/components/ui/bits'
 import { Beside } from '@/components/ui/sheet'
 import { Phone } from '@/components/phone/Phone'
 import { Chips, Crowd, Wings } from './Crowd'
@@ -216,7 +216,7 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
       <div className={`tv ${scene === 'sing' ? '' : 'curtain'} ${full ? 'full' : ''} ${full && (cheering || lost) ? 'cheering' : ''} ${fever ? 'fever' : ''}`} data-scene={scene ?? 'loading'} data-live={live}>
         {scene === 'claim' && !wheelOpen && (
           <div className="scene lobby">
-            <Mic className="art" />
+            <SchoolCrest className="crest-art" />
             <div className="txt">
               <h1>{copy.tv.claimTitle[0]}<br />{copy.tv.claimTitle[1]}</h1><p>{copy.tv.claimLine}</p>
               <div className="join"><Qr text={`${origin}/claim#${seat.claim}`} label={copy.tv.claimLine} />
@@ -227,9 +227,9 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
 
         {room && scene === 'lobby' && !party && !wheelOpen && (
           <div className="scene lobby">
-            <Mic className="art" />
+            <SchoolCrest className="crest-art" />
             <div className="txt">
-              <h1>{copy.home.title[0]}<br />{copy.home.title[1]} {year}</h1><p>{copy.tv.waiting(room.queue.length)}</p>
+              <h1>{copy.home.title[0]} {year}<br /><span className="school-sub">{copy.home.title[1]}</span></h1><p>{copy.tv.waiting(room.queue.length)}</p>
               <div className="join">{joinQr}
                 <div className="code">{copy.tv.scan}<b data-testid="code">{code}</b>
                   <div className="go">{room.queue.length > 0 && <button className="start" onClick={start}><Play className="i" aria-hidden />{listen ? copy.tv.startListen : copy.tv.start}</button>}
