@@ -10,7 +10,8 @@ import { fillScreen, freeScreen, keepScreen, keptScreen, useFilled, useTall, typ
 import { clipTime, singers, sings, useRoom } from '@/lib/useRoom'
 import { CheerIcon, Qr, SchoolCrest, useAwake, useYear } from '@/components/ui/bits'
 import { Beside } from '@/components/ui/sheet'
-import { Phone } from '@/components/phone/Phone'
+import { AUTO_PL_KEY, Phone } from '@/components/phone/Phone'
+import type { Pick } from '@/lib/pick'
 import { Chips, Crowd, Wings } from './Crowd'
 import { NewYear } from './NewYear'
 import { Score, scoreTime } from './Score'
@@ -158,6 +159,45 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
     if (restarts.current !== undefined && room?.restarts !== restarts.current) player.current?.seek(at.current)   // the start, or wherever someone moved the song to
     restarts.current = room?.restarts
   }, [room?.restarts])
+
+  // Keep refilling an active listening playlist even when the computer's side desk panel is closed
+  const tvRefilling = useRef(false)
+  const tvSeen = useRef<Set<string>>(new Set())
+  useEffect(() => {
+    if (!id || !room || own || desk || room.scene === 'closed' || tvRefilling.current) return
+    if (room.queue.length >= 4) return
+    let pl: { id: string; name: string } | null = null
+    try {
+      const raw = localStorage.getItem(AUTO_PL_KEY(id))
+      if (raw) pl = JSON.parse(raw) as { id: string; name: string }
+    } catch { /* ignore */ }
+    if (!pl) return
+    tvRefilling.current = true
+    ;(async () => {
+      try {
+        const exclude = new Set<string>(tvSeen.current)
+        if (room.current) exclude.add(room.current.video)
+        for (const s of room.queue) exclude.add(s.video)
+        const need = 5 - room.queue.length
+        const params = new URLSearchParams({ id: pl.id, limit: String(need + 2) })
+        if (exclude.size) params.set('exclude', [...exclude].slice(-60).join(','))
+        const r = await fetch(`/api/playlists?${params}`)
+        const data = (await r.json().catch(() => ({}))) as { songs?: Pick[] }
+        if (!r.ok || !data.songs) return
+        let added = 0
+        for (const s of data.songs) {
+          if (added >= need) break
+          try {
+            await call<number>('phone', 'book_song', { p_room: id, p_video: s.video, p_title: s.title, p_artist: s.artist, p_partner: null, p_lead: s.lead })
+            tvSeen.current.add(s.video)
+            added++
+          } catch { break }
+        }
+      } finally {
+        tvRefilling.current = false
+      }
+    })()
+  }, [id, room, own, desk])
 
   // ── the running order: next → sing → score → next … ──
   const heard = votes?.song === songId ? votes : null

@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Headphones, ListOrdered, MicVocal, Play, Shuffle } from 'lucide-react'
+import { Headphones, ListOrdered, MicVocal, Play, Shuffle, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { copy } from '@/lib/copy'
 import { singers, sings, type Room, type Song } from '@/lib/useRoom'
@@ -16,6 +16,7 @@ export function Queue({
   go,
   playlist,
   onStartPlaylist,
+  onClearQueue,
 }: {
   room: Room
   me: string
@@ -23,10 +24,13 @@ export function Queue({
   go: (p: Page) => void
   playlist: ActivePlaylist | null
   onStartPlaylist: (pl: PlaylistSummary) => Promise<void>
+  onClearQueue: () => Promise<number>
 }) {
   const host = room.owner === me
   const [jump, setJump] = useState<Song | null>(null)
+  const [clearAsk, setClearAsk] = useState(false)
   const [busy, setBusy] = useState(false)
+  const clearable = room.queue.filter((s) => host || sings(s, me))
   const remove = async (s: Song) => {
     if (!(await act('remove_song', { p_song: s.id }))) return
     toast(copy.queue.removed(s.title), { duration: 7000, action: { label: copy.queue.undo, onClick: () => void act('restore_song', { p_song: s.id }, copy.queue.restored) } })
@@ -68,6 +72,14 @@ export function Queue({
       <p className="sub">{(room.listen ? copy.queue.listenLines : copy.queue.lines)[room.order]}</p>
       {room.listen && <Playlists room={room} me={me} layout="strip" active={playlist} onStart={onStartPlaylist} />}
       {host && room.queue.length > 0 && <p className="host">{copy.queue.host}</p>}
+      {clearable.length > 0 && (
+        <div className="mt-3 mb-1">
+          <button className="btn alt flex items-center justify-center gap-2" disabled={busy} onClick={() => setClearAsk(true)}>
+            <Trash2 className="w-5 h-5" aria-hidden />
+            {host ? copy.queue.clearAll : copy.queue.clearMine} ({clearable.length})
+          </button>
+        </div>
+      )}
       {room.queue.length === 0 && (
         <div className="empty"><img src="/art/empty-stage.webp" alt="" /><b>{copy.queue.empty}</b>{copy.queue.emptyLine}<button className="btn" onClick={() => go('add')}>{copy.nav.add}</button></div>
       )}
@@ -85,6 +97,23 @@ export function Queue({
         <Sheet title={copy.queue.jumpTitle(jump.title)} line={copy.queue.jumpLine(singers(room.current), room.current.title, room.listen)} onClose={() => setJump(null)}>
           <button className="btn mt-4" disabled={busy} onClick={() => bring(jump, false)}>{copy.queue.jumpNext(room.listen)}</button>
           <button className="btn alt mt-2.5" disabled={busy} onClick={() => bring(jump, true)}>{copy.queue.jumpNow(room.listen)}</button>
+        </Sheet>
+      )}
+      {clearAsk && (
+        <Sheet title={copy.queue.clearAsk} line={copy.queue.clearLine(clearable.length)} onClose={() => setClearAsk(false)}>
+          <button
+            className="btn mt-4"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true)
+              await onClearQueue()
+              setBusy(false)
+              setClearAsk(false)
+            }}
+          >
+            {busy ? copy.queue.clearing : copy.queue.clearAll}
+          </button>
+          <button className="btn alt mt-2.5" disabled={busy} onClick={() => setClearAsk(false)}>{copy.more.stay}</button>
         </Sheet>
       )}
     </div>

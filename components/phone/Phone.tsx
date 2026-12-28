@@ -30,6 +30,7 @@ type Peek = { id: string; code: string; people: number; mine: boolean }
 /** sonner takes its colours from these variables on its own element; ordinary CSS loses to its built-in rules */
 const TOAST = { '--normal-bg': 'var(--ink)', '--normal-text': 'var(--canvas)', '--normal-border': 'transparent', '--border-radius': '14px', fontFamily: 'inherit' } as React.CSSProperties
 const SHOWN = 'karaoke-clip'
+export const AUTO_PL_KEY = (roomId: string) => `karaoke-auto-pl-${roomId}`
 export type Page = 'lyrics' | 'queue' | 'add' | 'cheer'
 /** Runs something the person asked for; if it is refused, says why. */
 export type Act = (fn: string, args: Record<string, unknown>, done?: string) => Promise<boolean>
@@ -82,9 +83,23 @@ function Inside({ id, searchOn, first, left }: { id: string; searchOn: boolean; 
   const [full, setFull] = useState(false)
   const [voted, setVoted] = useState<number | null>(null)
   const [later, setLater] = useState<number | null>(null)       // closed the score sheet without choosing
-  const [autoPlaylist, setAutoPlaylist] = useState<ActivePlaylist | null>(null)
+  const [autoPlaylist, setAutoPlaylist] = useState<ActivePlaylist | null>(() => {
+    if (typeof window === 'undefined') return null
+    try {
+      const raw = localStorage.getItem(AUTO_PL_KEY(id))
+      return raw ? (JSON.parse(raw) as ActivePlaylist) : null
+    } catch { return null }
+  })
   const seenVideos = useRef<Set<string>>(new Set())
   const refilling = useRef(false)
+
+  const saveAutoPlaylist = useCallback((pl: ActivePlaylist | null) => {
+    setAutoPlaylist(pl)
+    try {
+      if (pl) localStorage.setItem(AUTO_PL_KEY(id), JSON.stringify(pl))
+      else localStorage.removeItem(AUTO_PL_KEY(id))
+    } catch { /* ignore */ }
+  }, [id])
 
   const act: Act = useCallback(async (fn, args, done) => {
     try { await call('phone', fn, args); if (done) toast(done); return true } catch (e) { toast.error(problem(e).message); return false }
@@ -130,23 +145,39 @@ function Inside({ id, searchOn, first, left }: { id: string; searchOn: boolean; 
       }
       const myWaiting = room.queue.filter((s) => s.by === uid).length
       const slots = Math.max(0, 5 - myWaiting)
-      const added = slots > 0 ? await fillFromPlaylist(room, pl.id, Math.min(slots, 4)) : 0
-      setAutoPlaylist({ id: pl.id, name: pl.name })
+      const added = slots > 0 ? await fillFromPlaylist(room, pl.id, slots) : 0
+      saveAutoPlaylist({ id: pl.id, name: pl.name })
       toast(added > 0 ? copy.playlist.started(pl.name, added) : copy.playlist.alreadyFull(pl.name))
     } catch (e) {
       toast.error(problem(e).message)
     } finally {
       refilling.current = false
     }
-  }, [room, uid, act, fillFromPlaylist])
+  }, [room, uid, act, fillFromPlaylist, saveAutoPlaylist])
 
-  // Auto-refill queue when an automatic playlist is active and our waiting songs drop below 3
+  const clearQueue = useCallback(async () => {
+    if (!room || !uid) return 0
+    saveAutoPlaylist(null)
+    const host = room.owner === uid
+    const targets = room.queue.filter((s) => host || sings(s, uid))
+    let removed = 0
+    for (const s of targets) {
+      try {
+        await call('phone', 'remove_song', { p_song: s.id })
+        removed++
+      } catch { /* ignore already removed */ }
+    }
+    if (removed > 0) toast(copy.queue.cleared(removed))
+    return removed
+  }, [room, uid, saveAutoPlaylist])
+
+  // Auto-refill queue continuously when an automatic playlist is active (keeps 4-5 songs queued all party long)
   useEffect(() => {
     if (!autoPlaylist || !room || !uid || room.scene === 'closed' || refilling.current) return
     const myWaiting = room.queue.filter((s) => s.by === uid).length
-    if (myWaiting >= 3) return
+    if (myWaiting >= 4) return
     refilling.current = true
-    const need = 3 - myWaiting
+    const need = 5 - myWaiting
     void fillFromPlaylist(room, autoPlaylist.id, need)
       .catch(() => { /* silent retry on next queue change */ })
       .finally(() => { refilling.current = false })
@@ -210,13 +241,13 @@ function Inside({ id, searchOn, first, left }: { id: string; searchOn: boolean; 
       {autoPlaylist && (
         <div className="plbar" role="status">
           <span><ListMusic aria-hidden />{copy.playlist.banner(autoPlaylist.name)}</span>
-          <button onClick={() => { setAutoPlaylist(null); toast(copy.playlist.stopped) }}>{copy.playlist.stop}</button>
+          <button onClick={() => { saveAutoPlaylist(null); toast(copy.playlist.stopped) }}>{copy.playlist.stop}</button>
         </div>
       )}
       {!live && error && <div className="turn" role="status">{copy.now.reconnect}</div>}
 
       {show === 'lyrics' && <Lyrics {...props} />}
-      {show === 'queue' && <Queue {...props} playlist={autoPlaylist} onStartPlaylist={startPlaylist} />}
+      {show === 'queue' && <Queue {...props} playlist={autoPlaylist} onStartPlaylist={startPlaylist} onClearQueue={clearQueue} />}
       {show === 'add' && <AddSong {...props} searchOn={searchOn} playlist={autoPlaylist} onStartPlaylist={startPlaylist} />}
       {show === 'cheer' && <CheerPage {...props} serverNow={serverNow} full={setFull} />}
 
