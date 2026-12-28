@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { Dices, ScanQrCode } from 'lucide-react'
+import { Dices, Gift, ScanQrCode } from 'lucide-react'
 import { call } from '@/lib/backend'
 import { copy } from '@/lib/copy'
 import { problem } from '@/lib/problems'
@@ -104,6 +104,7 @@ export function Home() {
               {kept !== null && <button className="start big1 back" onClick={() => { fillScreen(); router.push('/tv') }} disabled={Boolean(busy)}>{copy.home.backTv(kept)}</button>}
               <button className={kept === null ? 'start big1' : 'start ghost'} onClick={create} disabled={Boolean(busy) || !ready}>{busy === 'create' ? copy.home.creating : copy.home.create}</button>
               <button className="start ghost" onClick={() => router.push('/wheel')} disabled={Boolean(busy) || !ready}><Dices aria-hidden />{copy.wheel.open}</button>
+              <button className="start ghost" onClick={() => router.push('/prize')} disabled={Boolean(busy) || !ready}><Gift aria-hidden />{copy.prize.open}</button>
               <p className="hint">{busy === 'attach' ? copy.home.openingTv : copy.home.orCode}</p>
               <TvCodeForm busy={Boolean(busy)} open={attach} />
               <p role="alert">{error}</p>

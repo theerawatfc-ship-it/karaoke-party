@@ -8,7 +8,11 @@ export default function WheelPage() {
   return (
     <main className="stagepage">
       <div className="tv curtain">
-        <SingerWheel backLabel={copy.wheel.backHome} onClose={() => router.push('/')} />
+        <SingerWheel
+          backLabel={copy.wheel.backHome}
+          onClose={() => router.push('/')}
+          onSwitchToPrize={() => router.push('/prize')}
+        />
       </div>
     </main>
   )

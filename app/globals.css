@@ -456,3 +456,26 @@ button.turn { display:flex; align-items:center; justify-content:space-between; w
 .desk-head { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:var(--tv); color:var(--tv-ink); border-bottom:1px solid rgba(255,233,168,.18); flex:none; }
 .desk-head b { font-size:15px; font-weight:700; }
 .desk-head button { width:34px; height:34px; display:grid; place-items:center; border-radius:50%; background:rgba(255,244,239,.14); color:var(--tv-ink); }
+
+/* ── prize wheel (gold / teal / deep navy theme) ── */
+.wheel-scene.prize { background:radial-gradient(circle at 28% 30%, #14495C 0%, #0A2538 55%, #061523 100%); }
+.wheel-scene.prize .wheel-panel { background:#F2F9FA; color:#0B2535; }
+.wheel-scene.prize .wheel-tabs { background:rgba(11,37,53,.09); }
+.wheel-scene.prize .wheel-tabs button { color:#0B2535; }
+.wheel-scene.prize .wheel-tabs button[aria-pressed=true] { background:#0F6B72; color:#FFFFFF; }
+.wheel-scene.prize .wheel-ta { border-color:#B4D8DD; background:#FFFFFF; color:#0B2535; }
+.wheel-scene.prize .wheel-sm { background:#0F6B72; color:#FFFFFF; }
+.wheel-scene.prize .wheel-sm.alt { background:#FFFFFF; color:#0F6B72; border-color:#B4D8DD; }
+.wheel-scene.prize .wheel-meta { color:#2F6070; }
+.wheel-scene.prize .wheel-tag { background:#FFFFFF; border-color:#B4D8DD; color:#0B2535; }
+.wheel-scene.prize .wheel-tag button { color:#0F6B72; }
+.wheel-scene.prize .wheel-tag button:hover { background:#D5EEF2; }
+.wheel-scene.prize .wheel-hist li { border-bottom-color:#D2E8EC; }
+.wheel-scene.prize .wheel-hist li span { background:#0F6B72; color:#FFFFFF; }
+.wheel-scene.prize .wheel-win { background:radial-gradient(circle at center, rgba(16,96,104,.97), rgba(7,26,42,.98)); border-color:var(--bulb); }
+.wheel-switch { display:inline-flex; gap:4px; padding:3px; border-radius:99px; background:rgba(0,0,0,.32); border:1px solid rgba(255,233,168,.28); }
+.wheel-switch button { min-height:max(2.9cqw, 32px); padding:0 max(1.1cqw, 10px); border-radius:99px; font-size:max(1.25cqw, 12.5px); font-weight:600; color:var(--tv-ink); display:inline-flex; align-items:center; gap:.45cqw; }
+.wheel-switch button[aria-pressed=true] { background:var(--bulb); color:#2B0A10; font-weight:700; }
+.wheel-switch button svg { width:max(1.35cqw, 14px); height:max(1.35cqw, 14px); }
+.tv-ctrl.teal { background:#0F6B72; color:#FFF7F2; border-color:#7CE3E8; font-weight:700; }
+.tv-ctrl.teal:hover { filter:brightness(1.1); }

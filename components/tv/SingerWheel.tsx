@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Dices, Plus, RotateCcw, Sparkles, Trash2, Users, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowLeft, Dices, Gift, Plus, RotateCcw, Sparkles, Trash2, Users, Volume2, VolumeX, X } from 'lucide-react'
 import { copy } from '@/lib/copy'
 
 const STORAGE_KEY = 'karaoke-wheel-v1'
@@ -161,10 +161,12 @@ export function SingerWheel({
   members = [],
   backLabel,
   onClose,
+  onSwitchToPrize,
 }: {
   members?: string[]
   backLabel?: string
   onClose: () => void
+  onSwitchToPrize?: () => void
 }) {
   const [all, setAll] = useState<string[]>([])
   const [drawn, setDrawn] = useState<string[]>([])
@@ -318,7 +320,15 @@ export function SingerWheel({
     <div className="scene wheel-scene" role="region" aria-label={copy.wheel.title}>
       <div className="wheel-stage">
         <div className="wheel-top">
-          <h1>{copy.wheel.title}</h1>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1>{copy.wheel.title}</h1>
+            {onSwitchToPrize && (
+              <div className="wheel-switch" role="group" aria-label="สลับวงล้อ">
+                <button aria-pressed={true}><Dices aria-hidden />{copy.wheel.open}</button>
+                <button aria-pressed={false} onClick={onSwitchToPrize}><Gift aria-hidden />{copy.prize.open}</button>
+              </div>
+            )}
+          </div>
           <div className="acts">
             <button
               className="wheel-btn"

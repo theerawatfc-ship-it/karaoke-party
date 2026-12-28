@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Dices, ListPlus, Maximize, Menu, PartyPopper, Pause, Play, RotateCcw, SkipForward, X } from 'lucide-react'
+import { Dices, Gift, ListPlus, Maximize, Menu, PartyPopper, Pause, Play, RotateCcw, SkipForward, X } from 'lucide-react'
 import { call } from '@/lib/backend'
 import { copy } from '@/lib/copy'
 import { A_YEAR_AWAY, countingTo, GREETING, LAST_MINUTE, untilText } from '@/lib/newyear'
@@ -15,6 +15,7 @@ import { Chips, Crowd, Wings } from './Crowd'
 import { NewYear } from './NewYear'
 import { Score, scoreTime } from './Score'
 import { SingerWheel } from './SingerWheel'
+import { PrizeWheel } from './PrizeWheel'
 import { TvDesk } from './TvDesk'
 import { useCrowd } from './useCrowd'
 import { useRelay } from './useRelay'
@@ -43,8 +44,9 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
   const [offline, setOffline] = useState(false)
   const [left, setLeft] = useState(Infinity)                                // until the New Year, to the minute: the countdown page keeps the seconds
   const [last, setLast] = useState(false)                                   // the last minute of the year, and the greeting after it
-  const [wheel, setWheel] = useState(false)
+  const [wheel, setWheel] = useState<null | 'singer' | 'prize'>(null)
   const [desk, setDesk] = useState(false)
+  const wheelOpen = wheel !== null
 
   useEffect(() => {
     setOrigin(location.origin)
@@ -83,8 +85,8 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
   // ── full screen, or the clip beside the queue. The room remembers it, so the owner's phone can change it too ──
   const [wide, setWide] = useState(true)
   useEffect(() => { if (room) setWide(room.wide) }, [room?.wide, id])      // eslint-disable-line react-hooks/exhaustive-deps
-  const now = useRef({ id, songId, scene, paused: room?.paused ?? false, party: party || wheel, wide, own, listen })
-  useEffect(() => { now.current = { id, songId, scene, paused: room?.paused ?? false, party: party || wheel, wide, own, listen } })
+  const now = useRef({ id, songId, scene, paused: room?.paused ?? false, party: party || wheelOpen, wide, own, listen })
+  useEffect(() => { now.current = { id, songId, scene, paused: room?.paused ?? false, party: party || wheelOpen, wide, own, listen } })
   const resize = useCallback((to: boolean) => {
     setWide(to)                                                            // at once; the room hears about it a moment later
     void call('tv', 'set_wide', { p_room: now.current.id, p_wide: to }).catch(() => {})
@@ -140,7 +142,7 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
     setTap(false)
   }, [scene, songId, video])
 
-  const paused = Boolean(room?.paused) || party || wheel
+  const paused = Boolean(room?.paused) || party || wheelOpen
   useEffect(() => { if (scene === 'sing') { if (paused) player.current?.pause(); else player.current?.play() } }, [paused, scene, songId])
   const restarts = useRef(room?.restarts)
   useEffect(() => {
@@ -212,7 +214,7 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
   return (
     <div className={`stagepage ${own ? 'own' : desk && code && scene !== 'claim' ? 'desk' : ''}`} role={split ? undefined : 'main'}>
       <div className={`tv ${scene === 'sing' ? '' : 'curtain'} ${full ? 'full' : ''} ${full && (cheering || lost) ? 'cheering' : ''} ${fever ? 'fever' : ''}`} data-scene={scene ?? 'loading'} data-live={live}>
-        {scene === 'claim' && !wheel && (
+        {scene === 'claim' && !wheelOpen && (
           <div className="scene lobby">
             <Mic className="art" />
             <div className="txt">
@@ -223,7 +225,7 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
           </div>
         )}
 
-        {room && scene === 'lobby' && !party && !wheel && (
+        {room && scene === 'lobby' && !party && !wheelOpen && (
           <div className="scene lobby">
             <Mic className="art" />
             <div className="txt">
@@ -231,14 +233,15 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
               <div className="join">{joinQr}
                 <div className="code">{copy.tv.scan}<b data-testid="code">{code}</b>
                   <div className="go">{room.queue.length > 0 && <button className="start" onClick={start}><Play className="i" aria-hidden />{listen ? copy.tv.startListen : copy.tv.start}</button>}
-                  {!own && <button className="start ghost" onClick={() => setWheel(true)}><Dices aria-hidden />{copy.wheel.open}</button>}
+                  {!own && <button className="start ghost" onClick={() => setWheel('singer')}><Dices aria-hidden />{copy.wheel.open}</button>}
+                  {!own && <button className="start ghost" onClick={() => setWheel('prize')}><Gift aria-hidden />{copy.prize.open}</button>}
                   {!own && <button className="start ghost" onClick={() => void count(true, false).catch(refresh)}><PartyPopper aria-hidden />{copy.count.open}</button>}</div></div></div>
             </div>
             <p className="here">{copy.tv.here(room.members.map((m) => m.name))}</p>
           </div>
         )}
 
-        <div className="scene" hidden={scene !== 'sing' || party || wheel}>
+        <div className="scene" hidden={scene !== 'sing' || party || wheelOpen}>
           <div className="clip"><div ref={host} />{blocked && <div className="cover"><b>{song?.title}</b>{copy.tv.blocked}</div>}</div>
           {song && full && <><h1 className="sr-only" data-testid="singer">{singers(song)}</h1>{(cheering || lost) && <Crowd shouts={shouts} throws={throws} fever={fever} meter={meter} malai={garlands} note={lost ? copy.tv.offline : undefined} />}</>}
           {room && song && !full && (
@@ -267,12 +270,12 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
           )}
         </div>
 
-        {song && scene === 'next' && !party && !wheel && <div className="scene mid"><p>{copy.tv.ready}</p><h1 data-testid="nextup">{singers(song)}</h1><p>{song.title} · {song.artist}</p></div>}
+        {song && scene === 'next' && !party && !wheelOpen && <div className="scene mid"><p>{copy.tv.ready}</p><h1 data-testid="nextup">{singers(song)}</h1><p>{song.title} · {song.artist}</p></div>}
 
-        {song && scene === 'score' && !listen && !party && !wheel && <Score key={`${songId}-${judging}`} song={song} malai={song.malai} judges={judges} votes={heard} time={judging} fan={biggest()}>{joinPanel}</Score>}
+        {song && scene === 'score' && !listen && !party && !wheelOpen && <Score key={`${songId}-${judging}`} song={song} malai={song.malai} judges={judges} votes={heard} time={judging} fan={biggest()}>{joinPanel}</Score>}
 
-        {!full && !wheel && scene && (!wide || (!filled && (!own || tall))) && <button className="fullbtn" aria-label={copy.tv.full} title={copy.tv.full} onClick={() => { fillScreen(Boolean(own)); if (!wide) resize(true) }}><Maximize aria-hidden /></button>}
-        {!full && !wheel && !party && scene && !own && (
+        {!full && !wheelOpen && scene && (!wide || (!filled && (!own || tall))) && <button className="fullbtn" aria-label={copy.tv.full} title={copy.tv.full} onClick={() => { fillScreen(Boolean(own)); if (!wide) resize(true) }}><Maximize aria-hidden /></button>}
+        {!full && !wheelOpen && !party && scene && !own && (
           <div className="tv-dockbar" role="toolbar" aria-label={copy.ctl.title}>
             {scene === 'sing' && songId && id && (
               <>
@@ -287,10 +290,12 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
                 {desk ? copy.tv.closePanel : copy.tv.addSong}
               </button>
             )}
-            <button className="tv-ctrl gold" onClick={() => setWheel(true)}><Dices aria-hidden />{copy.wheel.open}</button>
+            <button className="tv-ctrl gold" onClick={() => setWheel('singer')}><Dices aria-hidden />{copy.wheel.open}</button>
+            <button className="tv-ctrl teal" onClick={() => setWheel('prize')}><Gift aria-hidden />{copy.prize.open}</button>
           </div>
         )}
-        {wheel && !party && <SingerWheel members={room?.members.map((m) => m.name) ?? []} onClose={() => setWheel(false)} />}
+        {wheel === 'singer' && !party && <SingerWheel members={room?.members.map((m) => m.name) ?? []} onClose={() => setWheel(null)} onSwitchToPrize={() => setWheel('prize')} />}
+        {wheel === 'prize' && !party && <PrizeWheel onClose={() => setWheel(null)} onSwitchToSinger={() => setWheel('singer')} />}
         {party && scene !== 'claim' && <NewYear serverNow={serverNow} test={test} rehearse={() => void count(standby, true).catch(refresh)} close={() => void count(test !== null && standby, false).catch(refresh)}>{!own && joinPanel}</NewYear>}
         {lost && !full && <p className="offline" role="status">{copy.tv.offline}</p>}
       </div>
@@ -301,7 +306,8 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
       {own && (
         <div className="rail" role="group" aria-label={copy.own.keys}>
           <button aria-expanded={split} onClick={() => { setMenu(!split); setShut(split ? songId : null) }}>{split ? <X className="i" aria-hidden /> : <Menu className="i" aria-hidden />}{split ? copy.own.hide : copy.own.menu}</button>
-          <button onClick={() => setWheel((w) => !w)}><Dices className="i" aria-hidden />{copy.wheel.open}</button>
+          <button onClick={() => setWheel((w) => (w === 'singer' ? null : 'singer'))}><Dices className="i" aria-hidden />{copy.wheel.open}</button>
+          <button onClick={() => setWheel((w) => (w === 'prize' ? null : 'prize'))}><Gift className="i" aria-hidden />{copy.prize.open}</button>
           {scene === 'sing' && !party && <button onClick={() => { call('tv', 'control', { p_room: id, p_song: songId, p_action: room?.paused ? 'play' : 'pause' }).catch(refresh) }}>{room?.paused ? <Play className="i" aria-hidden /> : <Pause className="i" aria-hidden />}{room?.paused ? copy.ctl.play : copy.ctl.pause}</button>}
           {!filled && <button onClick={() => fillScreen(true)}><Maximize className="i" aria-hidden />{copy.tv.full}</button>}
         </div>
