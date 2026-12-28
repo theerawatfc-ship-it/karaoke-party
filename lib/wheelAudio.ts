@@ -2,11 +2,12 @@
  * Synthesized Web Audio sound effects and upbeat game-show spin music
  * for SingerWheel and PrizeWheel (zero external audio files, zero latency).
  */
-export function createWheelAudio(variant: 'singer' | 'prize' = 'singer') {
+export function createWheelAudio(variant: 'singer' | 'prize' = 'singer', initialVolume = 0.8) {
   let ctx: AudioContext | null = null
   let musicTimer: ReturnType<typeof setInterval> | null = null
   let masterMusic: GainNode | null = null
   let noiseBuf: AudioBuffer | null = null
+  let volume = Math.max(0, Math.min(1, initialVolume))
 
   const getCtx = () => {
     if (!ctx && typeof window !== 'undefined') {
@@ -51,7 +52,7 @@ export function createWheelAudio(variant: 'singer' | 'prize' = 'singer') {
 
     const master = c.createGain()
     master.gain.setValueAtTime(0.001, c.currentTime)
-    master.gain.linearRampToValueAtTime(0.24, c.currentTime + 0.12)
+    master.gain.linearRampToValueAtTime(0.28 * volume, c.currentTime + 0.12)
     master.connect(c.destination)
     masterMusic = master
 
@@ -125,12 +126,20 @@ export function createWheelAudio(variant: 'singer' | 'prize' = 'singer') {
     musicTimer = setInterval(playStep, 185) // ~162 BPM eighth-note groove
   }
 
+  const setVolume = (v: number) => {
+    volume = Math.max(0, Math.min(1, v))
+    if (masterMusic && ctx) {
+      try { masterMusic.gain.setTargetAtTime(0.28 * volume, ctx.currentTime, 0.04) } catch { /* ignore */ }
+    }
+  }
+
   return {
     startMusic,
     stopMusic,
+    setVolume,
     tick() {
       const c = getCtx()
-      if (!c) return
+      if (!c || volume <= 0) return
       const now = c.currentTime
       const osc = c.createOscillator()
       const gain = c.createGain()
@@ -138,7 +147,7 @@ export function createWheelAudio(variant: 'singer' | 'prize' = 'singer') {
       const base = variant === 'prize' ? 1060 : 980
       osc.frequency.setValueAtTime(base, now)
       osc.frequency.exponentialRampToValueAtTime(340, now + 0.03)
-      gain.gain.setValueAtTime(0.16, now)
+      gain.gain.setValueAtTime(0.2 * volume, now)
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.034)
       osc.connect(gain).connect(c.destination)
       osc.start(now)
@@ -147,7 +156,7 @@ export function createWheelAudio(variant: 'singer' | 'prize' = 'singer') {
     win() {
       stopMusic()
       const c = getCtx()
-      if (!c) return
+      if (!c || volume <= 0) return
       const now = c.currentTime
       const notes = variant === 'prize'
         ? [587.33, 739.99, 880, 1174.66] // D5, F#5, A5, D6
@@ -158,7 +167,7 @@ export function createWheelAudio(variant: 'singer' | 'prize' = 'singer') {
         osc.type = 'triangle'
         const t = now + i * 0.085
         osc.frequency.setValueAtTime(hz, t)
-        gain.gain.setValueAtTime(0.24, t)
+        gain.gain.setValueAtTime(0.3 * volume, t)
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6)
         osc.connect(gain).connect(c.destination)
         osc.start(t)

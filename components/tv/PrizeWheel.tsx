@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Dices, Gift, Plus, RotateCcw, Sparkles, Trash2, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowLeft, Dices, Gift, Minus, Plus, RotateCcw, Sparkles, Trash2, Volume2, VolumeX, X } from 'lucide-react'
 import { copy } from '@/lib/copy'
 import { createWheelAudio } from '@/lib/wheelAudio'
 
@@ -128,6 +128,7 @@ export function PrizeWheel({
   const [spinning, setSpinning] = useState(false)
   const [winner, setWinner] = useState<PrizeItem | null>(null)
   const [sound, setSound] = useState(true)
+  const [vol, setVol] = useState(80)
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const angleRef = useRef(0)
@@ -163,7 +164,10 @@ export function PrizeWheel({
     if (rafRef.current) cancelAnimationFrame(rafRef.current)
     audioRef.current?.stopMusic()
   }, [])
-  useEffect(() => { if (!sound) audioRef.current?.stopMusic() }, [sound])
+  useEffect(() => {
+    if (!sound || vol === 0) audioRef.current?.stopMusic()
+    audioRef.current?.setVolume(sound ? vol / 100 : 0)
+  }, [sound, vol])
 
   // 1 line = 1 prize item (preserves duplicate prize names as separate pieces!)
   const addPrizes = () => {
@@ -194,8 +198,9 @@ export function PrizeWheel({
 
   const spin = useCallback(() => {
     if (spinning || active.length === 0) return
-    if (!audioRef.current) audioRef.current = createWheelAudio('prize')
-    if (sound) audioRef.current.startMusic()
+    if (!audioRef.current) audioRef.current = createWheelAudio('prize', vol / 100)
+    audioRef.current.setVolume(sound ? vol / 100 : 0)
+    if (sound && vol > 0) audioRef.current.startMusic()
     setWinner(null)
     setSpinning(true)
 
@@ -244,7 +249,7 @@ export function PrizeWheel({
     }
 
     rafRef.current = requestAnimationFrame(step)
-  }, [spinning, active, sound])
+  }, [spinning, active, sound, vol])
 
   return (
     <div className="scene wheel-scene prize" role="region" aria-label={copy.prize.title}>
@@ -260,14 +265,12 @@ export function PrizeWheel({
             )}
           </div>
           <div className="acts">
-            <button
-              className="wheel-btn"
-              onClick={() => setSound((s) => !s)}
-              aria-label={sound ? copy.wheel.soundOff : copy.wheel.soundOn}
-            >
-              {sound ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
-              {sound ? copy.wheel.soundOn : copy.wheel.soundOff}
-            </button>
+            <div className="vol-box" role="group" aria-label="ปรับระดับเสียงวงล้อ">
+              <button aria-label="ลดเสียง" disabled={!sound || vol <= 0} onClick={() => setVol((v) => Math.max(0, v - 10))}><Minus aria-hidden /></button>
+              <button aria-label={sound ? copy.wheel.soundOff : copy.wheel.soundOn} onClick={() => setSound((s) => !s)}>{sound && vol > 0 ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}</button>
+              <span>{sound ? `${vol}%` : '0%'}</span>
+              <button aria-label="เพิ่มเสียง" disabled={sound && vol >= 100} onClick={() => { setSound(true); setVol((v) => Math.min(100, v + 10)) }}><Plus aria-hidden /></button>
+            </div>
             <button className="wheel-btn" onClick={onClose}>
               <ArrowLeft aria-hidden />
               {backLabel ?? copy.wheel.backStage}

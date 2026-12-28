@@ -479,6 +479,12 @@ button.turn { display:flex; align-items:center; justify-content:space-between; w
 .wheel-switch button svg { width:max(1.35cqw, 14px); height:max(1.35cqw, 14px); }
 .tv-ctrl.teal { background:#0F6B72; color:#FFF7F2; border-color:#7CE3E8; font-weight:700; }
 .tv-ctrl.teal:hover { filter:brightness(1.1); }
+.vol-box { display:inline-flex; align-items:center; gap:.2cqw; min-height:max(3.6cqw, 40px); padding:0 .35cqw; border-radius:99px; background:rgba(27,3,8,.78); color:var(--tv-ink); border:1.5px solid rgba(255,233,168,.38); font-size:max(1.3cqw, 13px); font-weight:700; font-variant-numeric:tabular-nums; }
+.vol-box button { width:max(2.8cqw, 30px); height:max(2.8cqw, 30px); display:grid; place-items:center; border-radius:50%; color:var(--tv-ink); }
+.vol-box button:hover { background:rgba(255,244,239,.18); }
+.vol-box button:disabled { opacity:.35; }
+.vol-box svg { width:max(1.4cqw, 15px); height:max(1.4cqw, 15px); }
+.vol-box span { min-width:max(3.4cqw, 36px); text-align:center; }
 
 /* ── school emblem & New Year title blending ── */
 .school-sub { display:block; font-size:5.3cqw; line-height:1.25; color:var(--bulb); text-shadow:0 3px 16px rgba(42,3,10,.6); margin-top:.3cqw; }

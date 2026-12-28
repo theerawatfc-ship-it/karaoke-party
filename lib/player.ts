@@ -4,7 +4,7 @@ type YtPlayer = {
   loadVideoById(o: { videoId: string; startSeconds?: number }): void
   playVideo(): void; pauseVideo(): void; stopVideo(): void; seekTo(s: number, ahead: boolean): void
   getCurrentTime(): number; getDuration(): number; getPlayerState(): number; destroy(): void
-  unloadModule?(name: string): void; mute(): void; unMute(): void; setPlaybackRate(r: number): void
+  unloadModule?(name: string): void; mute(): void; unMute(): void; setPlaybackRate(r: number): void; setVolume?(v: number): void
 }
 type YtApi = { Player: new (el: HTMLElement, o: Record<string, unknown>) => YtPlayer }
 type YtWindow = Window & { YT?: YtApi; onYouTubeIframeAPIReady?: () => void }
@@ -38,6 +38,7 @@ export class Player {
   private wanted: { video: string; at: number; paused: boolean } | null = null
   private dead = false
   private rate = 1
+  private vol = 100
   private timer: ReturnType<typeof setTimeout> | undefined
 
   constructor(private readonly host: HTMLElement, private readonly on: Hears, private silent = false) { this.fetch(silent) }
@@ -64,6 +65,7 @@ export class Player {
             if (over || this.dead) return
             clearTimeout(this.timer); this.yt = p; this.rate = 1
             if (mute) this.sound(!this.silent)
+            this.yt.setVolume?.(this.vol)
             this.on.ready?.()
             const w = this.wanted; if (w) this.load(w.video, w.at, w.paused)
           },
@@ -87,6 +89,12 @@ export class Player {
   play() { if (this.wanted) this.wanted.paused = false; this.yt?.playVideo() }
   pause() { if (this.wanted) this.wanted.paused = true; this.yt?.pauseVideo() }
   sound(on: boolean) { this.silent = !on; if (on) this.yt?.unMute(); else this.yt?.mute() }
+  setVolume(v: number) {
+    this.vol = Math.max(0, Math.min(100, Math.round(v)))
+    this.yt?.setVolume?.(this.vol)
+    if (this.vol === 0) this.yt?.mute()
+    else if (!this.silent) this.yt?.unMute()
+  }
   speed(r: number) { if (r !== this.rate) { this.rate = r; this.yt?.setPlaybackRate(r) } }
   seek(s: number) { if (this.wanted) this.wanted.at = s; this.yt?.seekTo(s, true) }
   stop() { this.wanted = null; this.yt?.stopVideo() }

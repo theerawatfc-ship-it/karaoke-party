@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Dices, Gift, ListPlus, Maximize, Menu, PartyPopper, Pause, Play, RotateCcw, SkipForward, X } from 'lucide-react'
+import { Dices, Gift, ListPlus, Maximize, Menu, Minus, PartyPopper, Pause, Play, Plus, RotateCcw, SkipForward, Volume2, VolumeX, X } from 'lucide-react'
 import { call } from '@/lib/backend'
 import { copy } from '@/lib/copy'
 import { A_YEAR_AWAY, countingTo, GREETING, LAST_MINUTE, untilText } from '@/lib/newyear'
@@ -46,6 +46,11 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
   const [last, setLast] = useState(false)                                   // the last minute of the year, and the greeting after it
   const [wheel, setWheel] = useState<null | 'singer' | 'prize'>(null)
   const [desk, setDesk] = useState(false)
+  const [vol, setVol] = useState(() => {
+    if (typeof window === 'undefined') return 100
+    const saved = Number(localStorage.getItem('karaoke-tv-vol'))
+    return Number.isFinite(saved) && saved >= 0 && saved <= 100 ? saved : 100
+  })
   const wheelOpen = wheel !== null
 
   useEffect(() => {
@@ -144,6 +149,10 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
 
   const paused = Boolean(room?.paused) || party || wheelOpen
   useEffect(() => { if (scene === 'sing') { if (paused) player.current?.pause(); else player.current?.play() } }, [paused, scene, songId])
+  useEffect(() => {
+    player.current?.setVolume(vol)
+    try { localStorage.setItem('karaoke-tv-vol', String(vol)) } catch { /* ignore */ }
+  }, [vol])
   const restarts = useRef(room?.restarts)
   useEffect(() => {
     if (restarts.current !== undefined && room?.restarts !== restarts.current) player.current?.seek(at.current)   // the start, or wherever someone moved the song to
@@ -282,6 +291,12 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
                 <button className="tv-ctrl icon" aria-label={copy.ctl.again} title={copy.ctl.again} onClick={() => { call('tv', 'control', { p_room: id, p_song: songId, p_action: 'restart' }).catch(refresh) }}><RotateCcw aria-hidden /></button>
                 <button className="tv-ctrl" aria-label={room?.paused ? copy.ctl.play : copy.ctl.pause} onClick={() => { call('tv', 'control', { p_room: id, p_song: songId, p_action: room?.paused ? 'play' : 'pause' }).catch(refresh) }}>{room?.paused ? <Play aria-hidden /> : <Pause aria-hidden />}{room?.paused ? copy.ctl.play : copy.ctl.pause}</button>
                 <button className="tv-ctrl icon" aria-label={copy.ctl.next} title={copy.ctl.next} onClick={() => { call('tv', 'next_song', { p_room: id, p_after: songId }).catch(refresh) }}><SkipForward aria-hidden /></button>
+                <div className="vol-box" role="group" aria-label="ปรับระดับเสียงเพลง">
+                  <button aria-label="ลดเสียง" disabled={vol <= 0} onClick={() => setVol((v) => Math.max(0, v - 10))}><Minus aria-hidden /></button>
+                  <button aria-label={vol > 0 ? 'ปิดเสียง' : 'เปิดเสียง'} onClick={() => setVol((v) => (v > 0 ? 0 : 80))}>{vol > 0 ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}</button>
+                  <span>{vol}%</span>
+                  <button aria-label="เพิ่มเสียง" disabled={vol >= 100} onClick={() => setVol((v) => Math.min(100, v + 10))}><Plus aria-hidden /></button>
+                </div>
               </>
             )}
             {scene !== 'claim' && code && (
