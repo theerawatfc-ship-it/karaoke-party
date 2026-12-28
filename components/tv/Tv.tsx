@@ -165,7 +165,7 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
   const tvSeen = useRef<Set<string>>(new Set())
   useEffect(() => {
     if (!id || !room || own || desk || room.scene === 'closed' || tvRefilling.current) return
-    if (room.queue.length >= 4) return
+    if (room.queue.length >= 10) return
     let pl: { id: string; name: string } | null = null
     try {
       const raw = localStorage.getItem(AUTO_PL_KEY(id))
@@ -178,9 +178,9 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
         const exclude = new Set<string>(tvSeen.current)
         if (room.current) exclude.add(room.current.video)
         for (const s of room.queue) exclude.add(s.video)
-        const need = 5 - room.queue.length
-        const params = new URLSearchParams({ id: pl.id, limit: String(need + 2) })
-        if (exclude.size) params.set('exclude', [...exclude].slice(-60).join(','))
+        const need = 25 - room.queue.length
+        const params = new URLSearchParams({ id: pl.id, limit: String(Math.min(50, need + 4)) })
+        if (exclude.size) params.set('exclude', [...exclude].slice(-120).join(','))
         const r = await fetch(`/api/playlists?${params}`)
         const data = (await r.json().catch(() => ({}))) as { songs?: Pick[] }
         if (!r.ok || !data.songs) return

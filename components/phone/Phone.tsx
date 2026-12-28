@@ -109,29 +109,34 @@ function Inside({ id, searchOn, first, left }: { id: string; searchOn: boolean; 
     const exclude = new Set<string>(seenVideos.current)
     if (roomNow.current) exclude.add(roomNow.current.video)
     for (const s of roomNow.queue) exclude.add(s.video)
-    const params = new URLSearchParams({ id: plId, limit: String(Math.max(targetCount + 2, 5)) })
-    if (exclude.size) params.set('exclude', [...exclude].slice(-60).join(','))
+    const params = new URLSearchParams({ id: plId, limit: String(Math.min(50, Math.max(targetCount + 4, 10))) })
+    if (exclude.size) params.set('exclude', [...exclude].slice(-120).join(','))
     const r = await fetch(`/api/playlists?${params}`).catch(() => { throw problem({ message: 'OFFLINE' }) })
     const data = (await r.json().catch(() => ({}))) as { songs?: Pick[]; error?: string }
     if (!r.ok || !data.songs) throw problem({ message: data.error ?? 'UNKNOWN' })
+    const picks = data.songs.slice(0, targetCount)
     let added = 0
-    for (const s of data.songs) {
-      if (added >= targetCount) break
-      try {
-        await call<number>('phone', 'book_song', {
-          p_room: roomNow.id,
-          p_video: s.video,
-          p_title: s.title,
-          p_artist: s.artist,
-          p_partner: null,
-          p_lead: s.lead,
-        })
-        seenVideos.current.add(s.video)
-        added++
-      } catch (e) {
-        if (problem(e).code === 'TOO_MANY_SONGS') break
-        throw e
-      }
+    for (let i = 0; i < picks.length; i += 5) {
+      const batch = picks.slice(i, i + 5)
+      let hitLimit = false
+      await Promise.all(batch.map(async (s) => {
+        try {
+          await call<number>('phone', 'book_song', {
+            p_room: roomNow.id,
+            p_video: s.video,
+            p_title: s.title,
+            p_artist: s.artist,
+            p_partner: null,
+            p_lead: s.lead,
+          })
+          seenVideos.current.add(s.video)
+          added++
+        } catch (e) {
+          if (problem(e).code === 'TOO_MANY_SONGS') hitLimit = true
+          else throw e
+        }
+      }))
+      if (hitLimit) break
     }
     return added
   }, [])
@@ -144,7 +149,7 @@ function Inside({ id, searchOn, first, left }: { id: string; searchOn: boolean; 
         await act('set_listen', { p_room: room.id, p_listen: true })
       }
       const myWaiting = room.queue.filter((s) => s.by === uid).length
-      const slots = Math.max(0, 5 - myWaiting)
+      const slots = Math.max(0, 25 - myWaiting)
       const added = slots > 0 ? await fillFromPlaylist(room, pl.id, slots) : 0
       saveAutoPlaylist({ id: pl.id, name: pl.name })
       toast(added > 0 ? copy.playlist.started(pl.name, added) : copy.playlist.alreadyFull(pl.name))
@@ -161,23 +166,25 @@ function Inside({ id, searchOn, first, left }: { id: string; searchOn: boolean; 
     const host = room.owner === uid
     const targets = room.queue.filter((s) => host || sings(s, uid))
     let removed = 0
-    for (const s of targets) {
-      try {
-        await call('phone', 'remove_song', { p_song: s.id })
-        removed++
-      } catch { /* ignore already removed */ }
+    for (let i = 0; i < targets.length; i += 6) {
+      await Promise.all(targets.slice(i, i + 6).map(async (s) => {
+        try {
+          await call('phone', 'remove_song', { p_song: s.id })
+          removed++
+        } catch { /* ignore already removed */ }
+      }))
     }
     if (removed > 0) toast(copy.queue.cleared(removed))
     return removed
   }, [room, uid, saveAutoPlaylist])
 
-  // Auto-refill queue continuously when an automatic playlist is active (keeps 4-5 songs queued all party long)
+  // Auto-refill queue continuously when an automatic playlist is active (keeps 15-25 songs queued all party long)
   useEffect(() => {
     if (!autoPlaylist || !room || !uid || room.scene === 'closed' || refilling.current) return
     const myWaiting = room.queue.filter((s) => s.by === uid).length
-    if (myWaiting >= 4) return
+    if (myWaiting >= 10) return
     refilling.current = true
-    const need = 5 - myWaiting
+    const need = 25 - myWaiting
     void fillFromPlaylist(room, autoPlaylist.id, need)
       .catch(() => { /* silent retry on next queue change */ })
       .finally(() => { refilling.current = false })
