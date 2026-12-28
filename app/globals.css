@@ -449,9 +449,10 @@ button.turn { display:flex; align-items:center; justify-content:space-between; w
 .tv-ctrl.gold:hover { filter:brightness(1.06); }
 .tv-ctrl.active { background:#FFF7F2; color:#8A1025; border-color:#FFF7F2; font-weight:700; }
 .tv-ctrl svg { width:max(1.65cqw, 18px); height:max(1.65cqw, 18px); }
-.stagepage.desk { grid-template:"stage pages" minmax(0,1fr) / minmax(0,1fr) auto; align-items:stretch; }
-.stagepage.desk .tv { grid-area:stage; align-self:center; width:100%; }
-.stagepage.desk .beside { grid-area:pages; width:min(36vw, 420px); border-left:2px solid rgba(255,233,168,.22); display:flex; flex-direction:column; background:var(--canvas); }
+.stagepage.desk { min-height:0; height:100dvh; overflow:hidden; grid-template:"stage pages" minmax(0,1fr) / minmax(0,1fr) auto; align-items:stretch; justify-items:stretch; }
+.stagepage.desk .tv { grid-area:stage; align-self:center; justify-self:center; width:min(100%, calc(100dvh * 16 / 9)); }
+.stagepage.desk .beside { grid-area:pages; height:100%; min-height:0; overflow:hidden; width:min(36vw, 420px); border-left:2px solid rgba(255,233,168,.22); display:flex; flex-direction:column; background:var(--canvas); }
+.stagepage.desk .beside .phone { flex:1; min-height:0; height:100%; }
 .desk-head { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:var(--tv); color:var(--tv-ink); border-bottom:1px solid rgba(255,233,168,.18); flex:none; }
 .desk-head b { font-size:15px; font-weight:700; }
 .desk-head button { width:34px; height:34px; display:grid; place-items:center; border-radius:50%; background:rgba(255,244,239,.14); color:var(--tv-ink); }
