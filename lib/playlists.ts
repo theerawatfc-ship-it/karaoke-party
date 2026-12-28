@@ -1,4 +1,4 @@
-import catalog from '@/data/songs.json'
+import catalog from '@/data/listen-songs.json'
 import type { Pick } from './pick'
 
 export type PlaylistIcon = 'party' | 'lukthung' | 'rock' | 'chill' | 'diva' | 'retro' | 'newgen' | 'mix'
@@ -12,139 +12,97 @@ export type PlaylistSummary = {
   thumbs: string[]
 }
 
-type CatalogSong = (typeof catalog)[number]
+type ListenSong = (typeof catalog)[number]
 
 type Rule = {
   id: string
   name: string
   line: string
   icon: PlaylistIcon
-  genres?: string[]
-  artists?: string[]
+  tags?: string[]
   any?: boolean
 }
 
 const RULES: Rule[] = [
   {
-    id: 'party',
-    name: 'สนุกสุดเหวี่ยง งานเลี้ยงสังสรรค์',
-    line: 'เพลงจังหวะคึกคัก ร้องตามง่าย เปิดคลอในงานเลี้ยงได้ตลอดคืน',
-    icon: 'party',
-    genres: ['ปีใหม่'],
-    artists: [
-      'เบิร์ด ธงไชย', 'เจ เจตริน', 'มอส ปฏิภาณ', 'คริสติน่า อากีล่าร์', 'ไอซ์ ศรัณยู',
-      'บี้ สุกฤษฏิ์', 'หญิงลี ศรีจุมพล', 'PARADOX', 'แคทรียา อิงลิช', 'ไชน่า ดอลส์',
-      'โจอี้ บอย', 'ทาทา ยัง', 'ติ๊นา', 'แกรนด์', 'ฮั่น', 'เป๊ก ผลิตโชค', 'กอล์ฟ ไมค์',
-    ],
+    id: 'mix',
+    name: 'รวมฮิตเปิดฟังยาว ๆ ทุกแนว',
+    line: 'เพลงต้นฉบับมีเสียงร้อง คัดสรรจากค่ายเพลงชั้นนำ ฟังต่อเนื่องไม่ซ้ำ',
+    icon: 'mix',
+    any: true,
+  },
+  {
+    id: 'chill',
+    name: 'ฟังสบาย ชิลล์ ๆ อินดี้ป๊อป',
+    line: 'เพลงป๊อปฟังเพลิน สบายหู เหมาะเปิดคลอพักผ่อนหรือนั่งคุยกัน',
+    icon: 'chill',
+    tags: ['whattheduck', 'boxx', 'loveis'],
   },
   {
     id: 'lukthung',
     name: 'ลูกทุ่งม่วนซื่น ขวัญใจมหาชน',
-    line: 'รวมลูกทุ่งฮิตตลอดกาล ฟังเพลินทุกวัย เปิดในวงรับรองม่วน',
+    line: 'เพลงลูกทุ่งต้นฉบับจากแกรมมี่ โกลด์ ฟังเพลินทุกวัย',
     icon: 'lukthung',
-    genres: ['ลูกทุ่ง'],
-    artists: [
-      'ต่าย อรทัย', 'ไมค์ ภิรมย์พร', 'ไผ่ พงศธร', 'มนต์แคน แก่นคูน', 'ก๊อท จักรพันธ์',
-      'ศิริพร อำไพพงษ์', 'ตั๊กแตน ชลดา', 'เปาวลี พรพิมล', 'ข้าวทิพย์ ธิดาดิน', 'เบียร์ พร้อมพงษ์',
-      'พี สะเดิด', 'ศร สินชัย', 'เสถียร ทำมือ', 'แช่ม แช่มรัมย์', 'เอิร์น สุรัตน์ติกานต์', 'ไหมไทย ใจตะวัน',
-      'จา สิงห์ชัย', 'ลำเพลิน วงศกร', 'ตรี ชัยณรงค์', 'หญิงลี ศรีจุมพล',
-    ],
+    tags: ['grammygold'],
   },
   {
     id: 'rock',
-    name: 'ร็อกฮิตระดับตำนาน',
-    line: 'รวมเพลงร็อกไทยสุดมันส์ ยุค 90s จนถึงปัจจุบัน',
+    name: 'ร็อกฮิตสุดมันส์',
+    line: 'รวมเพลงร็อกต้นฉบับจากค่าย Genierock ปลุกบรรยากาศให้คึกคัก',
     icon: 'rock',
-    genres: ['ร็อก'],
-    artists: [
-      'bodyslam', 'POTATO', 'CLASH', 'LOSO', 'Silly Fools', 'Big Ass', 'COCKTAIL',
-      'อัสนี วสันต์', 'PARADOX', 'KALA', 'LABANOON', 'Retrospect', 'Sweet Mullet',
-      'Three Man Down', 'Tilly Birds', 'PAPER PLANES', 'AB Normal', 'FLY', 'Pancake',
-      'LOMOSONIC', 'ZEAL', 'SO COOL', 'INSTINCT', 'KLEAR',
-    ],
-  },
-  {
-    id: 'chill',
-    name: 'ฟังสบาย ชิลล์ ๆ พักผ่อน',
-    line: 'เพลงป๊อปอะคูสติก ฟังเพลิน สบายหู เหมาะเปิดคลอเบา ๆ',
-    icon: 'chill',
-    genres: ['ป๊อป'],
-    artists: [
-      'LULA', 'พลพล', 'โรส ศิรินทิพย์', 'อะตอม ชนกันต์', 'ป๊อบ ปองกูล', 'โบ สุนิตา',
-      'นิโคล เทริโอ', 'แพรว คณิตกุล', 'เจี๊ยบ วรรธนา', 'เบล สุพล', 'ลุลา',
-      'เต้ วิทย์สรัช', 'ลุลา', 'THE BOTTOM BLUES', 'กบ เสาวนิตย์',
-    ],
-  },
-  {
-    id: 'diva',
-    name: 'พลังเสียง ซึ้งกินใจ',
-    line: 'เพลงช้าความหมายดี เสียงร้องทรงพลัง ฟังเมื่อไรก็อิน',
-    icon: 'diva',
-    artists: [
-      'นิว จิ๋ว', 'อ๊อฟ ปองศักดิ์', 'ปนัดดา เรืองวุฒิ', 'นันทิดา แก้วบัวสาย', 'ใหม่ เจริญปุระ',
-      'นัท มีเรีย', 'พั้นช์ วรกาญจน์', 'แก้ม วิชญาณี', 'ดา เอ็นโดรฟิน', 'มาลีวัลย์',
-      'แอม เสาวลักษณ์', 'มาช่า', 'ปาล์มมี่', 'สุนิตา', 'ศรัณย่า',
-    ],
-  },
-  {
-    id: 'retro',
-    name: 'ย้อนวันวาน ยุค 90s–2000s',
-    line: 'เพลงดังในความทรงจำ ขึ้นอินโทรเมื่อไรทุกคนร้องตามได้ทันที',
-    icon: 'retro',
-    artists: [
-      'เบิร์ด ธงไชย', 'อัสนี วสันต์', 'ใหม่ เจริญปุระ', 'คริสติน่า อากีล่าร์', 'เจ เจตริน',
-      'มอส ปฏิภาณ', 'ทาทา ยัง', 'โบ สุนิตา', 'นิโคล เทริโอ', 'นัท มีเรีย',
-      'นันทิดา แก้วบัวสาย', 'LOSO', 'FLY', 'Silly Fools', 'แอม เสาวลักษณ์', 'ไมโคร',
-    ],
+    tags: ['genierock'],
   },
   {
     id: 'newgen',
-    name: 'ฮิตยุคใหม่ ฟังเพลินทุกวัย',
-    line: 'รวมเพลงฮิตติดชาร์ต ศิลปินรุ่นใหม่ ฟังได้ไม่มีเบื่อ',
+    name: 'ฮิตยุคใหม่ ศิลปินรุ่นใหม่',
+    line: 'เพลงยอดนิยมจาก GeneLab, BOXX MUSIC และ XOXO ฟังได้ไม่มีเบื่อ',
     icon: 'newgen',
-    artists: [
-      'Three Man Down', 'Tilly Birds', 'PAPER PLANES', 'COCKTAIL', 'MEYOU',
-      'GETSUNOVA', 'KLEAR', 'LOMOSONIC', 'NUM KALA', 'เป๊ก ผลิตโชค',
-      'อะตอม ชนกันต์', 'ป๊อบ ปองกูล', 'มนต์แคน แก่นคูน', 'เบียร์ พร้อมพงษ์', 'ลำเพลิน วงศกร',
-    ],
+    tags: ['genelab', 'boxx', 'xoxo'],
   },
   {
-    id: 'mix',
-    name: 'รวมฮิตสุ่มอัตโนมัติ',
-    line: 'คัดสรรและสุ่มรวมเพลงดังทุกแนวจากคลังกว่า 8,000 เพลง ฟังยาวไม่ซ้ำ',
-    icon: 'mix',
-    any: true,
+    id: 'groove',
+    name: 'ป๊อปกรูฟ ฟังเพลินทุกช่วงเวลา',
+    line: 'เพลงป๊อป โซล และกรูฟเพราะ ๆ จาก Spicydisc และ LOVEiS',
+    icon: 'diva',
+    tags: ['spicydisc', 'loveis'],
+  },
+  {
+    id: 'party',
+    name: 'เปิดคลอในงานเลี้ยงสังสรรค์',
+    line: 'รวมเพลงสนุก ฟังง่าย จาก GMM, Grammy Gold และ Spicydisc',
+    icon: 'party',
+    tags: ['gmm', 'grammygold', 'spicydisc', 'xoxo'],
+  },
+  {
+    id: 'band',
+    name: 'รวมวงดนตรีขวัญใจมหาชน',
+    line: 'เพลงเต็มวงสุดเข้มข้นจาก Genierock และ GeneLab ฟังต่อเนื่องจุใจ',
+    icon: 'retro',
+    tags: ['genierock', 'genelab'],
   },
 ]
 
-const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim()
+const pools = new Map<string, ListenSong[]>()
 
-const pools = new Map<string, CatalogSong[]>()
-
-function getPool(rule: Rule): CatalogSong[] {
+function getPool(rule: Rule): ListenSong[] {
   const cached = pools.get(rule.id)
   if (cached) return cached
   if (rule.any) {
     pools.set(rule.id, catalog)
     return catalog
   }
-  const genreSet = new Set(rule.genres ?? [])
-  const artistKeys = (rule.artists ?? []).map(norm)
-  const matched = catalog.filter((s) => {
-    if (s.genre && genreSet.has(s.genre)) return true
-    const a = norm(s.artist)
-    return artistKeys.some((k) => a.includes(k))
-  })
+  const tagSet = new Set(rule.tags ?? [])
+  const matched = catalog.filter((s) => tagSet.has(s.tag))
   pools.set(rule.id, matched)
   return matched
 }
 
-function toPick(s: CatalogSong): Pick {
+function toPick(s: ListenSong): Pick {
   return { video: s.id, title: s.title, artist: s.artist, lead: s.lead }
 }
 
 /** Fisher-Yates shuffle returning up to `limit` items without mutating the source pool. */
-function sample(pool: CatalogSong[], limit: number, exclude: Set<string>): Pick[] {
+function sample(pool: ListenSong[], limit: number, exclude: Set<string>): Pick[] {
   const candidates = exclude.size ? pool.filter((s) => !exclude.has(s.id)) : pool
   const arr = (candidates.length ? candidates : pool).slice()
   const n = Math.min(limit, arr.length)
