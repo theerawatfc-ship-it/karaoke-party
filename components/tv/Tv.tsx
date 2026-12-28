@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Dices, Maximize, Menu, PartyPopper, Pause, Play, X } from 'lucide-react'
+import { Dices, ListPlus, Maximize, Menu, PartyPopper, Pause, Play, RotateCcw, SkipForward, X } from 'lucide-react'
 import { call } from '@/lib/backend'
 import { copy } from '@/lib/copy'
 import { A_YEAR_AWAY, countingTo, GREETING, LAST_MINUTE, untilText } from '@/lib/newyear'
@@ -15,6 +15,7 @@ import { Chips, Crowd, Wings } from './Crowd'
 import { NewYear } from './NewYear'
 import { Score, scoreTime } from './Score'
 import { SingerWheel } from './SingerWheel'
+import { TvDesk } from './TvDesk'
 import { useCrowd } from './useCrowd'
 import { useRelay } from './useRelay'
 
@@ -43,6 +44,7 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
   const [left, setLeft] = useState(Infinity)                                // until the New Year, to the minute: the countdown page keeps the seconds
   const [last, setLast] = useState(false)                                   // the last minute of the year, and the greeting after it
   const [wheel, setWheel] = useState(false)
+  const [desk, setDesk] = useState(false)
 
   useEffect(() => {
     setOrigin(location.origin)
@@ -208,7 +210,7 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
   const garlands = (song?.malai ?? 0) + malai
 
   return (
-    <div className={`stagepage ${own ? 'own' : ''}`} role={split ? undefined : 'main'}>
+    <div className={`stagepage ${own ? 'own' : desk && code && scene !== 'claim' ? 'desk' : ''}`} role={split ? undefined : 'main'}>
       <div className={`tv ${scene === 'sing' ? '' : 'curtain'} ${full ? 'full' : ''} ${full && (cheering || lost) ? 'cheering' : ''} ${fever ? 'fever' : ''}`} data-scene={scene ?? 'loading'} data-live={live}>
         {scene === 'claim' && !wheel && (
           <div className="scene lobby">
@@ -270,11 +272,29 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
         {song && scene === 'score' && !listen && !party && !wheel && <Score key={`${songId}-${judging}`} song={song} malai={song.malai} judges={judges} votes={heard} time={judging} fan={biggest()}>{joinPanel}</Score>}
 
         {!full && !wheel && scene && (!wide || (!filled && (!own || tall))) && <button className="fullbtn" aria-label={copy.tv.full} title={copy.tv.full} onClick={() => { fillScreen(Boolean(own)); if (!wide) resize(true) }}><Maximize aria-hidden /></button>}
-        {!full && !wheel && !party && scene && !own && <button className="tv-wheel-fab" onClick={() => setWheel(true)}><Dices aria-hidden />{copy.wheel.open}</button>}
+        {!full && !wheel && !party && scene && !own && (
+          <div className="tv-dockbar" role="toolbar" aria-label={copy.ctl.title}>
+            {scene === 'sing' && songId && id && (
+              <>
+                <button className="tv-ctrl icon" aria-label={copy.ctl.again} title={copy.ctl.again} onClick={() => { call('tv', 'control', { p_room: id, p_song: songId, p_action: 'restart' }).catch(refresh) }}><RotateCcw aria-hidden /></button>
+                <button className="tv-ctrl" aria-label={room?.paused ? copy.ctl.play : copy.ctl.pause} onClick={() => { call('tv', 'control', { p_room: id, p_song: songId, p_action: room?.paused ? 'play' : 'pause' }).catch(refresh) }}>{room?.paused ? <Play aria-hidden /> : <Pause aria-hidden />}{room?.paused ? copy.ctl.play : copy.ctl.pause}</button>
+                <button className="tv-ctrl icon" aria-label={copy.ctl.next} title={copy.ctl.next} onClick={() => { call('tv', 'next_song', { p_room: id, p_after: songId }).catch(refresh) }}><SkipForward aria-hidden /></button>
+              </>
+            )}
+            {scene !== 'claim' && code && (
+              <button className={`tv-ctrl ${desk ? 'active' : ''}`} aria-expanded={desk} onClick={() => setDesk((d) => !d)}>
+                <ListPlus aria-hidden />
+                {desk ? copy.tv.closePanel : copy.tv.addSong}
+              </button>
+            )}
+            <button className="tv-ctrl gold" onClick={() => setWheel(true)}><Dices aria-hidden />{copy.wheel.open}</button>
+          </div>
+        )}
         {wheel && !party && <SingerWheel members={room?.members.map((m) => m.name) ?? []} onClose={() => setWheel(false)} />}
         {party && scene !== 'claim' && <NewYear serverNow={serverNow} test={test} rehearse={() => void count(standby, true).catch(refresh)} close={() => void count(test !== null && standby, false).catch(refresh)}>{!own && joinPanel}</NewYear>}
         {lost && !full && <p className="offline" role="status">{copy.tv.offline}</p>}
       </div>
+      {!own && desk && code && scene !== 'claim' && <TvDesk code={code} searchOn={searchOn} onClose={() => setDesk(false)} />}
       {/* Android plays from this key too; an iPhone obeys only a tap on the clip itself, which is what the words say */}
       {own && tap && scene === 'sing' && <button className="tapclip" onClick={() => player.current?.play()}><Play className="i" aria-hidden />{copy.own.tap}</button>}
       {own && split && <div className="beside"><Beside value={true}><Phone code={own} searchOn={searchOn} first={tall ? undefined : 'add'} /></Beside></div>}

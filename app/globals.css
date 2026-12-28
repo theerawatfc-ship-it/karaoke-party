@@ -439,3 +439,19 @@ button.turn { display:flex; align-items:center; justify-content:space-between; w
 .tv-wheel-fab { z-index:4; position:absolute; bottom:1.6cqw; right:6.8cqw; min-height:max(3.8cqw, 44px); padding:0 max(1.8cqw, 18px); border-radius:99px; background:var(--bulb); color:#35070F; font-size:max(1.65cqw, 16px); font-weight:700; display:inline-flex; align-items:center; gap:.65cqw; box-shadow:0 4px 16px rgba(0,0,0,.45); border:2px solid #FFF5CC; }
 .tv-wheel-fab:hover { filter:brightness(1.06); transform:translateY(-1px); }
 .tv-wheel-fab svg { width:max(1.8cqw, 19px); height:max(1.8cqw, 19px); }
+
+/* ── TV computer playback controls & song booking dock ── */
+.tv-dockbar { z-index:4; position:absolute; bottom:1.5cqw; right:6.6cqw; display:flex; align-items:center; gap:.75cqw; flex-wrap:wrap; justify-content:flex-end; }
+.tv-ctrl { min-height:max(3.6cqw, 42px); padding:0 max(1.25cqw, 12px); border-radius:99px; background:rgba(27,3,8,.78); color:var(--tv-ink); border:1.5px solid rgba(255,233,168,.38); font-size:max(1.45cqw, 14px); font-weight:600; display:inline-flex; align-items:center; gap:.5cqw; box-shadow:0 4px 14px rgba(0,0,0,.35); }
+.tv-ctrl:hover { background:rgba(53,7,15,.92); border-color:var(--bulb); }
+.tv-ctrl.icon { width:max(3.8cqw, 42px); padding:0; justify-content:center; }
+.tv-ctrl.gold { background:var(--bulb); color:#35070F; border-color:#FFF5CC; font-weight:700; }
+.tv-ctrl.gold:hover { filter:brightness(1.06); }
+.tv-ctrl.active { background:#FFF7F2; color:#8A1025; border-color:#FFF7F2; font-weight:700; }
+.tv-ctrl svg { width:max(1.65cqw, 18px); height:max(1.65cqw, 18px); }
+.stagepage.desk { grid-template:"stage pages" minmax(0,1fr) / minmax(0,1fr) auto; align-items:stretch; }
+.stagepage.desk .tv { grid-area:stage; align-self:center; width:100%; }
+.stagepage.desk .beside { grid-area:pages; width:min(36vw, 420px); border-left:2px solid rgba(255,233,168,.22); display:flex; flex-direction:column; background:var(--canvas); }
+.desk-head { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:var(--tv); color:var(--tv-ink); border-bottom:1px solid rgba(255,233,168,.18); flex:none; }
+.desk-head b { font-size:15px; font-weight:700; }
+.desk-head button { width:34px; height:34px; display:grid; place-items:center; border-radius:50%; background:rgba(255,244,239,.14); color:var(--tv-ink); }
