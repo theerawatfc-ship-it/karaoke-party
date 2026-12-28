@@ -391,3 +391,48 @@ button.turn { display:flex; align-items:center; justify-content:space-between; w
 .plact .btn { display:flex; align-items:center; justify-content:center; gap:8px; }
 .plact .btn svg { width:19px; height:19px; }
 .pllist { max-height:42dvh; overflow-y:auto; margin-top:10px; }
+
+/* ── singer randomizer wheel (TV / Computer) ── */
+.wheel-scene { z-index:6; display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(260px, 0.8fr); gap:2.2cqw; padding:2.2cqw 2.6cqw; background:var(--tv-deep) url(/art/stage-bg.webp) center/cover; color:var(--tv-ink); }
+.wheel-stage { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.4cqw; min-height:0; }
+.wheel-top { position:absolute; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; gap:1cqw; }
+.wheel-top h1 { font-size:max(2.6cqw, 20px); color:var(--bulb); }
+.wheel-top .acts { display:flex; gap:.8cqw; }
+.wheel-btn { display:inline-flex; align-items:center; justify-content:center; gap:.6cqw; min-height:max(3.4cqw, 36px); padding:0 max(1.4cqw, 12px); border-radius:99px; background:rgba(255,244,239,.14); color:var(--tv-ink); font-size:max(1.35cqw, 13px); font-weight:600; border:1px solid rgba(255,244,239,.22); }
+.wheel-btn:hover { background:rgba(255,244,239,.24); }
+.wheel-btn svg { width:max(1.5cqw, 16px); height:max(1.5cqw, 16px); }
+.wheel-wrap { position:relative; width:min(40cqw, 72dvh); aspect-ratio:1; display:grid; place-items:center; margin-top:2.4cqw; }
+.wheel-wrap canvas { width:100%; height:100%; display:block; filter:drop-shadow(0 12px 28px rgba(0,0,0,.55)); }
+.wheel-ptr { position:absolute; top:-1.4cqw; left:50%; transform:translateX(-50%); width:0; height:0; border-left:1.5cqw solid transparent; border-right:1.5cqw solid transparent; border-top:3cqw solid var(--bulb); filter:drop-shadow(0 3px 6px rgba(0,0,0,.6)); z-index:2; }
+.wheel-spin { min-height:max(4.6cqw, 48px); padding:0 max(3.2cqw, 28px); border-radius:99px; background:var(--bulb); color:#35070F; font-size:max(2cqw, 18px); font-weight:700; display:inline-flex; align-items:center; gap:.8cqw; box-shadow:0 6px 20px rgba(0,0,0,.35); transition:transform .1s; }
+.wheel-spin:active { transform:scale(.96); }
+.wheel-spin:disabled { opacity:.5; cursor:not-allowed; }
+.wheel-spin svg { width:max(2.1cqw, 20px); height:max(2.1cqw, 20px); }
+.wheel-empty { text-align:center; padding:3cqw; max-width:34cqw; background:rgba(27,3,8,.55); border-radius:2cqw; border:1px solid rgba(255,233,168,.25); }
+.wheel-empty b { display:block; font-family:var(--display); font-weight:400; font-size:max(3cqw, 24px); color:var(--bulb); margin-bottom:.6cqw; }
+.wheel-empty p { font-size:max(1.4cqw, 14px); color:var(--tv-soft); }
+.wheel-win { position:absolute; inset:4cqw 2cqw; z-index:4; display:grid; place-content:center; justify-items:center; text-align:center; gap:1.2cqw; padding:3cqw; border-radius:2.4cqw; background:radial-gradient(circle at center, rgba(122,12,32,.96), rgba(38,4,11,.97)); border:2px solid var(--bulb); box-shadow:0 20px 60px rgba(0,0,0,.7); animation:pop .35s ease-out; overflow:hidden; }
+.wheel-win span { font-size:max(1.8cqw, 16px); color:var(--tv-soft); font-weight:600; }
+.wheel-win h2 { font-family:var(--display); font-weight:400; font-size:max(6.2cqw, 40px); line-height:1.2; color:var(--bulb); text-shadow:0 4px 18px rgba(0,0,0,.5); word-break:break-word; }
+.wheel-win .wacts { display:flex; flex-wrap:wrap; justify-content:center; gap:1cqw; margin-top:.8cqw; position:relative; z-index:2; }
+.wheel-panel { display:flex; flex-direction:column; min-height:0; background:var(--tv-panel); color:var(--tv-panel-ink); border-radius:1.8cqw; padding:1.4cqw; box-shadow:0 12px 32px rgba(0,0,0,.35); overflow:hidden; }
+.wheel-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:12px; background:rgba(53,7,15,.08); margin-bottom:10px; flex:none; }
+.wheel-tabs button { min-height:36px; border-radius:9px; font-size:14px; font-weight:600; color:var(--tv-panel-ink); }
+.wheel-tabs button[aria-pressed=true] { background:#B3122F; color:#FFF7F2; }
+.wheel-ta { width:100%; min-height:74px; max-height:110px; padding:8px 10px; border-radius:10px; border:1.5px solid #E5BEB6; background:#FFFDFB; color:#2B0A10; font-size:14px; line-height:1.4; resize:vertical; }
+.wheel-rowbtns { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; flex:none; }
+.wheel-sm { min-height:36px; padding:0 12px; border-radius:10px; background:#B3122F; color:#FFF7F2; font-size:13.5px; font-weight:600; display:inline-flex; align-items:center; gap:5px; }
+.wheel-sm.alt { background:#FFF7F2; color:#8A1025; border:1.5px solid #E5BEB6; }
+.wheel-sm svg { width:15px; height:15px; }
+.wheel-chk { display:flex; align-items:center; gap:8px; margin:10px 0 6px; font-size:13.5px; font-weight:600; cursor:pointer; flex:none; }
+.wheel-chk input { width:17px; height:17px; accent-color:#B3122F; }
+.wheel-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; color:#7A3A43; margin-bottom:6px; flex:none; }
+.wheel-list { flex:1; min-height:0; overflow-y:auto; display:flex; flex-wrap:wrap; align-content:flex-start; gap:6px; padding:4px 0; }
+.wheel-tag { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:99px; background:#FFFDFB; border:1px solid #E5BEB6; font-size:13.5px; font-weight:600; }
+.wheel-tag button { width:20px; height:20px; display:grid; place-items:center; border-radius:50%; color:#8A1025; }
+.wheel-tag button:hover { background:#F5D4CE; }
+.wheel-hist { flex:1; min-height:0; overflow-y:auto; list-style:none; padding:0; margin:0; }
+.wheel-hist li { display:flex; align-items:center; gap:10px; padding:7px 4px; border-bottom:1px solid #F0CDC5; font-size:14.5px; font-weight:600; }
+.wheel-hist li span { width:24px; height:24px; display:grid; place-items:center; border-radius:50%; background:#B3122F; color:#FFF7F2; font-size:12.5px; flex:none; }
+.side-wheel { width:100%; min-height:max(3.4cqw, 36px); border-radius:1cqw; background:var(--bulb); color:#35070F; font-size:max(1.4cqw, 14px); font-weight:700; display:flex; align-items:center; justify-content:center; gap:.5cqw; margin-top:.6cqw; }
+.side-wheel svg { width:max(1.6cqw, 16px); height:max(1.6cqw, 16px); }
