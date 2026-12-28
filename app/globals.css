@@ -436,3 +436,5 @@ button.turn { display:flex; align-items:center; justify-content:space-between; w
 .wheel-hist li span { width:24px; height:24px; display:grid; place-items:center; border-radius:50%; background:#B3122F; color:#FFF7F2; font-size:12.5px; flex:none; }
 .side-wheel { width:100%; min-height:max(3.4cqw, 36px); border-radius:1cqw; background:var(--bulb); color:#35070F; font-size:max(1.4cqw, 14px); font-weight:700; display:flex; align-items:center; justify-content:center; gap:.5cqw; margin-top:.6cqw; }
 .side-wheel svg { width:max(1.6cqw, 16px); height:max(1.6cqw, 16px); }
+.tv-wheel-fab { z-index:4; position:absolute; top:1.4cqw; right:2.2cqw; min-height:max(3.4cqw, 40px); padding:0 max(1.5cqw, 14px); border-radius:99px; background:var(--bulb); color:#35070F; font-size:max(1.45cqw, 14px); font-weight:700; display:inline-flex; align-items:center; gap:.55cqw; box-shadow:0 4px 14px rgba(0,0,0,.35); }
+.tv-wheel-fab svg { width:max(1.6cqw, 17px); height:max(1.6cqw, 17px); }

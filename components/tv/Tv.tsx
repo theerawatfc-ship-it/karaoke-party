@@ -210,7 +210,7 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
   return (
     <div className={`stagepage ${own ? 'own' : ''}`} role={split ? undefined : 'main'}>
       <div className={`tv ${scene === 'sing' ? '' : 'curtain'} ${full ? 'full' : ''} ${full && (cheering || lost) ? 'cheering' : ''} ${fever ? 'fever' : ''}`} data-scene={scene ?? 'loading'} data-live={live}>
-        {scene === 'claim' && (
+        {scene === 'claim' && !wheel && (
           <div className="scene lobby">
             <Mic className="art" />
             <div className="txt">
@@ -271,6 +271,7 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
         {song && scene === 'score' && !listen && !party && !wheel && <Score key={`${songId}-${judging}`} song={song} malai={song.malai} judges={judges} votes={heard} time={judging} fan={biggest()}>{joinPanel}</Score>}
 
         {!full && !wheel && scene && (!wide || (!filled && (!own || tall))) && <button className="fullbtn" aria-label={copy.tv.full} title={copy.tv.full} onClick={() => { fillScreen(Boolean(own)); if (!wide) resize(true) }}><Maximize aria-hidden /></button>}
+        {!full && !wheel && !party && scene && scene !== 'sing' && <button className="tv-wheel-fab" onClick={() => setWheel(true)}><Dices aria-hidden />{copy.wheel.open}</button>}
         {wheel && !party && <SingerWheel members={room?.members.map((m) => m.name) ?? []} onClose={() => setWheel(false)} />}
         {party && scene !== 'claim' && <NewYear serverNow={serverNow} test={test} rehearse={() => void count(standby, true).catch(refresh)} close={() => void count(test !== null && standby, false).catch(refresh)}>{!own && joinPanel}</NewYear>}
         {lost && !full && <p className="offline" role="status">{copy.tv.offline}</p>}
@@ -281,6 +282,7 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
       {own && (
         <div className="rail" role="group" aria-label={copy.own.keys}>
           <button aria-expanded={split} onClick={() => { setMenu(!split); setShut(split ? songId : null) }}>{split ? <X className="i" aria-hidden /> : <Menu className="i" aria-hidden />}{split ? copy.own.hide : copy.own.menu}</button>
+          <button onClick={() => setWheel((w) => !w)}><Dices className="i" aria-hidden />{copy.wheel.open}</button>
           {scene === 'sing' && !party && <button onClick={() => { call('tv', 'control', { p_room: id, p_song: songId, p_action: room?.paused ? 'play' : 'pause' }).catch(refresh) }}>{room?.paused ? <Play className="i" aria-hidden /> : <Pause className="i" aria-hidden />}{room?.paused ? copy.ctl.play : copy.ctl.pause}</button>}
           {!filled && <button onClick={() => fillScreen(true)}><Maximize className="i" aria-hidden />{copy.tv.full}</button>}
         </div>
