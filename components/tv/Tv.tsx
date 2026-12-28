@@ -250,7 +250,6 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
                     {!room.queue.length && <li>{copy.tv.noQueue}</li>}
                   </ol>
                   {left > 0 && left < 30 * 864e5 && <p className="left">{copy.tv.toNewYear(untilText(left))}</p>}
-                  {!own && <button className="side-wheel" onClick={() => setWheel(true)}><Dices aria-hidden />{copy.wheel.open}</button>}
                 </div>
               </div>
               {cheering && <Wings throws={throws} fever={fever} className="near" />}
@@ -271,7 +270,7 @@ export function Tv({ searchOn }: { searchOn: boolean }) {
         {song && scene === 'score' && !listen && !party && !wheel && <Score key={`${songId}-${judging}`} song={song} malai={song.malai} judges={judges} votes={heard} time={judging} fan={biggest()}>{joinPanel}</Score>}
 
         {!full && !wheel && scene && (!wide || (!filled && (!own || tall))) && <button className="fullbtn" aria-label={copy.tv.full} title={copy.tv.full} onClick={() => { fillScreen(Boolean(own)); if (!wide) resize(true) }}><Maximize aria-hidden /></button>}
-        {!full && !wheel && !party && scene && scene !== 'sing' && <button className="tv-wheel-fab" onClick={() => setWheel(true)}><Dices aria-hidden />{copy.wheel.open}</button>}
+        {!full && !wheel && !party && scene && !own && <button className="tv-wheel-fab" onClick={() => setWheel(true)}><Dices aria-hidden />{copy.wheel.open}</button>}
         {wheel && !party && <SingerWheel members={room?.members.map((m) => m.name) ?? []} onClose={() => setWheel(false)} />}
         {party && scene !== 'claim' && <NewYear serverNow={serverNow} test={test} rehearse={() => void count(standby, true).catch(refresh)} close={() => void count(test !== null && standby, false).catch(refresh)}>{!own && joinPanel}</NewYear>}
         {lost && !full && <p className="offline" role="status">{copy.tv.offline}</p>}
