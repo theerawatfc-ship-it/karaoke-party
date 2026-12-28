@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Dices, Gift, Plus, RotateCcw, Sparkles, Trash2, Users, Volume2, VolumeX, X } from 'lucide-react'
 import { copy } from '@/lib/copy'
+import { createWheelAudio } from '@/lib/wheelAudio'
 
 const STORAGE_KEY = 'karaoke-wheel-v1'
 const COLORS = ['#B3122F', '#E2A428', '#6B0C21', '#D13B4B', '#C27814', '#8A1330', '#DE8D22', '#4E0918']
@@ -25,54 +26,6 @@ function loadStored(): Stored {
     }
   } catch {
     return { all: [], drawn: [], noRepeat: true }
-  }
-}
-
-/** Plays a short crisp peg-tick or celebratory fanfare using Web Audio API (no external audio files). */
-function createAudio() {
-  let ctx: AudioContext | null = null
-  const get = () => {
-    if (!ctx && typeof window !== 'undefined') {
-      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-      if (AC) ctx = new AC()
-    }
-    if (ctx && ctx.state === 'suspended') void ctx.resume()
-    return ctx
-  }
-  return {
-    tick() {
-      const c = get()
-      if (!c) return
-      const now = c.currentTime
-      const osc = c.createOscillator()
-      const gain = c.createGain()
-      osc.type = 'triangle'
-      osc.frequency.setValueAtTime(980, now)
-      osc.frequency.exponentialRampToValueAtTime(340, now + 0.032)
-      gain.gain.setValueAtTime(0.18, now)
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035)
-      osc.connect(gain).connect(c.destination)
-      osc.start(now)
-      osc.stop(now + 0.04)
-    },
-    win() {
-      const c = get()
-      if (!c) return
-      const now = c.currentTime
-      const notes = [523.25, 659.25, 783.99, 1046.5] // C5, E5, G5, C6
-      notes.forEach((hz, i) => {
-        const osc = c.createOscillator()
-        const gain = c.createGain()
-        osc.type = 'triangle'
-        const t = now + i * 0.09
-        osc.frequency.setValueAtTime(hz, t)
-        gain.gain.setValueAtTime(0.22, t)
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55)
-        osc.connect(gain).connect(c.destination)
-        osc.start(t)
-        osc.stop(t + 0.6)
-      })
-    },
   }
 }
 
@@ -182,7 +135,7 @@ export function SingerWheel({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const angleRef = useRef(0)
   const rafRef = useRef(0)
-  const audioRef = useRef<ReturnType<typeof createAudio> | null>(null)
+  const audioRef = useRef<ReturnType<typeof createWheelAudio> | null>(null)
 
   useEffect(() => {
     const s = loadStored()
@@ -208,7 +161,11 @@ export function SingerWheel({
     }
   }, [active])
 
-  useEffect(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current) }, [])
+  useEffect(() => () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    audioRef.current?.stopMusic()
+  }, [])
+  useEffect(() => { if (!sound) audioRef.current?.stopMusic() }, [sound])
 
   const addNames = () => {
     const pieces = input
@@ -262,7 +219,8 @@ export function SingerWheel({
 
   const spin = useCallback(() => {
     if (spinning || active.length === 0) return
-    if (!audioRef.current) audioRef.current = createAudio()
+    if (!audioRef.current) audioRef.current = createWheelAudio('singer')
+    if (sound) audioRef.current.startMusic()
     setWinner(null)
     setNotice('')
     setSpinning(true)

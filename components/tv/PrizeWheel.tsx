@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Dices, Gift, Plus, RotateCcw, Sparkles, Trash2, Volume2, VolumeX, X } from 'lucide-react'
 import { copy } from '@/lib/copy'
+import { createWheelAudio } from '@/lib/wheelAudio'
 
 const STORAGE_KEY = 'karaoke-prize-wheel-v1'
 const COLORS = ['#0F6B72', '#E5A92E', '#0D3B59', '#198A87', '#C88318', '#1B5276', '#DE9F28', '#092B42']
@@ -26,53 +27,6 @@ function loadStored(): Stored {
     return { all, drawnIds }
   } catch {
     return { all: [], drawnIds: [] }
-  }
-}
-
-function createAudio() {
-  let ctx: AudioContext | null = null
-  const get = () => {
-    if (!ctx && typeof window !== 'undefined') {
-      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-      if (AC) ctx = new AC()
-    }
-    if (ctx && ctx.state === 'suspended') void ctx.resume()
-    return ctx
-  }
-  return {
-    tick() {
-      const c = get()
-      if (!c) return
-      const now = c.currentTime
-      const osc = c.createOscillator()
-      const gain = c.createGain()
-      osc.type = 'triangle'
-      osc.frequency.setValueAtTime(1060, now)
-      osc.frequency.exponentialRampToValueAtTime(380, now + 0.032)
-      gain.gain.setValueAtTime(0.18, now)
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035)
-      osc.connect(gain).connect(c.destination)
-      osc.start(now)
-      osc.stop(now + 0.04)
-    },
-    win() {
-      const c = get()
-      if (!c) return
-      const now = c.currentTime
-      const notes = [587.33, 739.99, 880, 1174.66] // D5, F#5, A5, D6 bright fanfare
-      notes.forEach((hz, i) => {
-        const osc = c.createOscillator()
-        const gain = c.createGain()
-        osc.type = 'triangle'
-        const t = now + i * 0.09
-        osc.frequency.setValueAtTime(hz, t)
-        gain.gain.setValueAtTime(0.22, t)
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.58)
-        osc.connect(gain).connect(c.destination)
-        osc.start(t)
-        osc.stop(t + 0.62)
-      })
-    },
   }
 }
 
@@ -178,7 +132,7 @@ export function PrizeWheel({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const angleRef = useRef(0)
   const rafRef = useRef(0)
-  const audioRef = useRef<ReturnType<typeof createAudio> | null>(null)
+  const audioRef = useRef<ReturnType<typeof createWheelAudio> | null>(null)
 
   useEffect(() => {
     const s = loadStored()
@@ -205,7 +159,11 @@ export function PrizeWheel({
     }
   }, [active])
 
-  useEffect(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current) }, [])
+  useEffect(() => () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    audioRef.current?.stopMusic()
+  }, [])
+  useEffect(() => { if (!sound) audioRef.current?.stopMusic() }, [sound])
 
   // 1 line = 1 prize item (preserves duplicate prize names as separate pieces!)
   const addPrizes = () => {
@@ -236,7 +194,8 @@ export function PrizeWheel({
 
   const spin = useCallback(() => {
     if (spinning || active.length === 0) return
-    if (!audioRef.current) audioRef.current = createAudio()
+    if (!audioRef.current) audioRef.current = createWheelAudio('prize')
+    if (sound) audioRef.current.startMusic()
     setWinner(null)
     setSpinning(true)
 
