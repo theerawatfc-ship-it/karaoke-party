@@ -5,9 +5,25 @@ import { toast } from 'sonner'
 import { copy } from '@/lib/copy'
 import { singers, sings, type Room, type Song } from '@/lib/useRoom'
 import { Sheet } from '@/components/ui/sheet'
+import type { PlaylistSummary } from '@/lib/playlists'
+import { Playlists, type ActivePlaylist } from './Playlists'
 import type { Act, Page } from './Phone'
 
-export function Queue({ room, me, act, go }: { room: Room; me: string; act: Act; go: (p: Page) => void }) {
+export function Queue({
+  room,
+  me,
+  act,
+  go,
+  playlist,
+  onStartPlaylist,
+}: {
+  room: Room
+  me: string
+  act: Act
+  go: (p: Page) => void
+  playlist: ActivePlaylist | null
+  onStartPlaylist: (pl: PlaylistSummary) => Promise<void>
+}) {
   const host = room.owner === me
   const [jump, setJump] = useState<Song | null>(null)
   const [busy, setBusy] = useState(false)
@@ -50,6 +66,7 @@ export function Queue({ room, me, act, go }: { room: Room; me: string; act: Act;
         </div>
       )}
       <p className="sub">{(room.listen ? copy.queue.listenLines : copy.queue.lines)[room.order]}</p>
+      {room.listen && <Playlists room={room} me={me} layout="strip" active={playlist} onStart={onStartPlaylist} />}
       {host && room.queue.length > 0 && <p className="host">{copy.queue.host}</p>}
       {room.queue.length === 0 && (
         <div className="empty"><img src="/art/empty-stage.webp" alt="" /><b>{copy.queue.empty}</b>{copy.queue.emptyLine}<button className="btn" onClick={() => go('add')}>{copy.nav.add}</button></div>
